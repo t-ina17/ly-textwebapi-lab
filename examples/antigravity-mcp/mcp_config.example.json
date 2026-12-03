@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "yahoo-jlp": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "/path/to/ly-textwebapi-lab/examples/antigravity-mcp/server.py"
+      ],
+      "env": {
+        "YAHOO_APP_ID": "<あなたのClient ID>"
+      }
+    }
+  }
+}
