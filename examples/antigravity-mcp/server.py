@@ -8,25 +8,7 @@ from urllib import request
 APPID = os.environ.get("YAHOO_APP_ID", "").strip()
 URL = os.environ.get("YAHOO_MCP_URL", "https://jlp.yahooapis.jp/mcp")
 
-# 【対応1】inputSchema から非対応キーワード（examples, patternProperties,
-# exclusiveMinimum, exclusiveMaximum, contentEncoding, contentMediaType,
-# additionalProperties 等）を除外するため、Antigravity で扱える標準キーのみ許可
-ALLOWED_KEYS = {
-    "type",
-    "description",
-    "properties",
-    "required",
-    "items",
-    "enum",
-    "minimum",
-    "maximum",
-    "minItems",
-    "maxItems",
-    "format",
-    "pattern",
-}
-
-# 【対応2】変換後のツール名（_）から Yahoo 側の元のツール名（.）への対応表
+# 【対応1】変換後のツール名（_）から Yahoo 側の元のツール名（.）への対応表
 NAME_MAP: Dict[str, str] = {}
 
 
@@ -52,32 +34,6 @@ def post_mcp(param_dic: Dict[str, Any]) -> Dict[str, Any]:
     return json.loads(raw) if raw else {}
 
 
-# 【対応1】inputSchema から非対応キーワードを再帰的に除外
-def sanitize_schema(schema: Any) -> Dict[str, Any]:
-    if not isinstance(schema, dict):
-        return {"type": "object", "properties": {}}
-
-    clean_schema: Dict[str, Any] = {}
-    for k, v in schema.items():
-        if k not in ALLOWED_KEYS:
-            continue
-        if k == "properties" and isinstance(v, dict):
-            clean_schema[k] = {pk: sanitize_schema(pv) for pk, pv in v.items()}
-        elif k == "items" and isinstance(v, dict):
-            clean_schema[k] = sanitize_schema(v)
-        else:
-            clean_schema[k] = v
-
-    if "type" not in clean_schema:
-        if "properties" in clean_schema:
-            clean_schema["type"] = "object"
-        elif "items" in clean_schema:
-            clean_schema["type"] = "array"
-        else:
-            clean_schema["type"] = "string"
-    return clean_schema
-
-
 def fetch_tools() -> List[Dict[str, Any]]:
     # Yahoo 側のツール一覧を取得
     param_dic = {
@@ -96,19 +52,14 @@ def fetch_tools() -> List[Dict[str, Any]]:
         if not orig_name:
             continue
 
-        # 【対応2】ツール名のドット（.）をアンダースコア（_）へ変換し、逆引き用に対応表へ登録
+        # 【対応1】ツール名のドット（.）をアンダースコア（_）へ変換し、逆引き用に対応表へ登録
         safe_name = orig_name.replace(".", "_")
         NAME_MAP[safe_name] = orig_name
         NAME_MAP[orig_name] = orig_name
 
-        # 【対応1】inputSchema の非対応キーワードを除去し、outputSchema や title も落とす
-        clean_schema = sanitize_schema(tool.get("inputSchema"))
-        clean_schema.setdefault("properties", {})
-        tools.append({
-            "name": safe_name,
-            "description": tool.get("description", ""),
-            "inputSchema": clean_schema,
-        })
+        converted = dict(tool)
+        converted["name"] = safe_name
+        tools.append(converted)
     return tools
 
 
@@ -148,7 +99,7 @@ def handle_request(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             result = {"tools": fetch_tools()}
 
         elif method == "tools/call":
-            # 【対応2】アンダースコア区切りのツール名を Yahoo 側のドット区切り名へ戻して転送
+            # 【対応1】アンダースコア区切りのツール名を Yahoo 側のドット区切り名へ戻して転送
             req_name = params.get("name", "")
             if req_name not in NAME_MAP:
                 fetch_tools()
@@ -168,8 +119,8 @@ def handle_request(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                 return {"id": req_id, "jsonrpc": "2.0", "error": res_call["error"]}
 
             result = dict(res_call.get("result") or {})
-            # 【対応3】MCP 2025-06-18 仕様の structuredContent のみ返り content が省略されている場合、
-            # content を参照するクライアントでも結果が空にならないよう JSON テキストを補完
+            # 【対応2】structuredContent のみ返り content が省略されている場合、
+            # Antigravity で結果が空にならないよう JSON テキストを content に補完
             if not result.get("content") and "structuredContent" in result:
                 result["content"] = [
                     {

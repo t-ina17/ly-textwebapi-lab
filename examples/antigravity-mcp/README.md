@@ -4,11 +4,10 @@ Google Antigravity から LINEヤフーの「[テキスト解析 MCP サーバ](
 
 ## なぜプロキシが必要か
 
-Antigravity の `mcp_config.json` に `https://jlp.yahooapis.jp/mcp` を直接設定すると、以下の仕様差により全ツールが無効化されるケースがあります。`server.py` では次の 3 点を吸収して中継します。
+Antigravity の `mcp_config.json` に `https://jlp.yahooapis.jp/mcp` を直接設定すると、以下の 2 つの仕様差により利用できません。`server.py` ではこの 2 点を吸収して中継します。
 
-1. **【対応1】`inputSchema` / ツール定義の非対応項目を除外**: `examples`・`patternProperties`・`outputSchema`・`title` 等を落とし、Antigravity で扱える標準的な JSON Schema に正規化
-2. **【対応2】ツール名のドット（`.`）を変換**: `jlp.maservice.parse` を `jlp_maservice_parse` として公開し、`tools/call` 時に元の名前へ戻して転送
-3. **【対応3】`content` の補完**: `tools/call` の応答が `structuredContent` のみの場合、JSON テキストを `content` に補完
+1. **【対応1】ツール名のドット（`.`）を変換**: Antigravity はドットを含むツール名（`jlp.maservice.parse` 等）の登録を弾くため、`_` 区切り（`jlp_maservice_parse`）として公開し、`tools/call` 時に元の名前へ戻して転送
+2. **【対応2】`content` の補完**: Yahoo MCP の `tools/call` は `structuredContent` のみを返し、そのままでは Antigravity 側で出力が空になるため、JSON テキストを `content` に補完
 
 ## 動作環境
 
