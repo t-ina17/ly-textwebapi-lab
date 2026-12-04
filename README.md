@@ -11,5 +11,5 @@ LINEヤフー（Yahoo!デベロッパーネットワーク）が提供する「[
 ## 注意事項
 
 - 利用には [Yahoo!デベロッパーネットワーク](https://developer.yahoo.co.jp/) の Client ID（アプリケーション ID）が必要です。
-- 各サンプルの利用にあたっては、LINEヤフーが定める[利用規約・ガイドライン](https://developer.yahoo.co.jp/terms/)に従ってください。
+- 各サンプルの利用にあたっては、LINEヤフーが定める[ガイドライン](https://developer.yahoo.co.jp/guideline/)に従ってください。
 - 本リポジトリは個人の検証・サンプル集であり、LINEヤフーの公式サポート対象外です。

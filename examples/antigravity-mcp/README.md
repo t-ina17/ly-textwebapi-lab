@@ -67,13 +67,33 @@ Antigravity の MCP 設定ファイル（`~/.gemini/antigravity/mcp_config.json`
 
 #### Antigravity のチャットから試す
 
-新しい会話を開き、次のように指示します。
+新しい会話を開き、[公式ガイド](https://developer.yahoo.co.jp/webapi/jlp/mcp-guide.html)の実行例を試してみます。
+
+- **利用可能なツールを確認する**
 
 ```text
-『すもももももももものうち』を yahoo-jlp MCP（jlp_maservice_parse）で形態素解析して
+yahoo-jlp の MCP サーバで利用できるツールを一覧で教えてください
 ```
 
-`jlp_maservice_parse` が呼び出され、形態素解析の結果（`tokens`）が返ってくれば成功です。
+- **形態素解析を行う（`jlp_maservice_parse`）**
+
+```text
+次の文を形態素解析してください。
+単語ごとに区切り、品詞と読みも分かるように整理してください。
+
+私は昨日、東京駅で友人と会いました。
+```
+
+- **固有表現を抽出する（`jlp_nerservice_extract`）**
+
+```text
+次の文章から固有表現を抽出し、種類ごとの件数を集計してください。
+人名、組織名、地名、時刻ごとに整理してください。
+
+総務省の加藤花子さんは、午前10時に東京駅に到着しました。
+東京国際フォーラムでは、観光庁の山田一郎さんと合流し、防災施策に関する説明を受けました。
+その後、新宿区役所を訪問しました。
+```
 
 #### （任意）ターミナルからプロキシ単体で疎通確認する
 
@@ -90,4 +110,4 @@ EOF
 ## 注意事項
 
 - `mcp_config.json` に記載した Client ID は第三者に公開しないよう管理してください（`.gitignore` ではローカルの `mcp_config.json` や `.env` を除外しています）。
-- テキスト解析 MCP サーバの利用にあたっては、LINEヤフーの[公式ガイド](https://developer.yahoo.co.jp/webapi/jlp/mcp-guide.html)および[利用規約・ガイドライン](https://developer.yahoo.co.jp/terms/)に従ってください。
+- テキスト解析 MCP サーバの利用にあたっては、LINEヤフーの[公式ガイド](https://developer.yahoo.co.jp/webapi/jlp/mcp-guide.html)および[ガイドライン](https://developer.yahoo.co.jp/guideline/)に従ってください。
